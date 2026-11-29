@@ -358,8 +358,11 @@ document.querySelectorAll('.legal-modal').forEach(function (modal) {
 });
 
 window.addEventListener('DOMContentLoaded', function () {
-    // ВСТАВЬ НОВУЮ ССЫЛКУ ВОТ ЗДЕСЬ (строка ниже)
-    fetch('https://boiler-analytics.onrender.com/track', { mode: 'no-cors' }).catch(() => {});
+    if (!sessionStorage.getItem('view_tracked')) {
+        fetch('https://boiler-analytics.onrender.com/track', { mode: 'no-cors' })
+            .then(() => sessionStorage.setItem('view_tracked', 'true'))
+            .catch(() => {});
+    }
     
     fetch('schema.json')
         .then(function (res) {
