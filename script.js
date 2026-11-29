@@ -358,22 +358,22 @@ document.querySelectorAll('.legal-modal').forEach(function (modal) {
 });
 
 window.addEventListener('DOMContentLoaded', function () {
-    if (!sessionStorage.getItem('view_tracked')) {
-        fetch('https://boiler-analytics.onrender.com/track', { mode: 'no-cors' })
-            .then(() => sessionStorage.setItem('view_tracked', 'true'))
-            .catch(() => {});
+    const today = new Date().toDateString(); 
+    
+    // Если сегодня с этого браузера еще не заходили
+    if (localStorage.getItem('last_view_date') !== today) {
+        localStorage.setItem('last_view_date', today); // Сразу блокируем повторные отправки
+        fetch('https://boiler-analytics.onrender.com/track', { mode: 'no-cors' }).catch(() => {});
     }
     
     fetch('schema.json')
-        .then(function (res) {
-            return res.ok ? res.text() : null;
-        })
-        .then(function (jsonText) {
+        .then(res => res.ok ? res.text() : null)
+        .then(jsonText => {
             if (!jsonText) return;
             const ldScript = document.createElement('script');
             ldScript.type = 'application/ld+json';
             ldScript.textContent = jsonText;
             document.body.appendChild(ldScript);
         })
-        .catch(function () {});
+        .catch(() => {});
 });
