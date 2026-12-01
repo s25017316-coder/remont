@@ -331,7 +331,10 @@ function renderReviews() {
     reviewsList.replaceChildren();
     reviewsEmpty.hidden = reviews.length > 0;
 
-    reviews.slice().reverse().forEach(function (review) {
+    reviews.slice().sort(function (a, b) {
+        if (b.rating !== a.rating) return b.rating - a.rating;
+        return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime();
+    }).forEach(function (review) {
         const card = document.createElement('article');
         card.className = 'review-card';
 
@@ -364,6 +367,15 @@ function renderReviews() {
         text.className = 'review-text';
         text.textContent = review.text;
         card.append(meta, text);
+
+        if (typeof review.photo === 'string' && review.photo) {
+            const photo = document.createElement('img');
+            photo.className = 'review-photo';
+            photo.src = review.photo;
+            photo.alt = `Фото отзыва от ${review.name}`;
+            photo.loading = 'lazy';
+            card.append(photo);
+        }
 
         if (review.boiler) {
             const boiler = document.createElement('span');
@@ -435,8 +447,31 @@ reviewStars.forEach(function (star) {
 
 // Отправка формы отзыва
 const reviewForm = document.getElementById('reviewForm');
+function resizeReviewPhoto(file) {
+    return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () {
+            const image = new Image();
+            image.onload = function () {
+                const maxSize = 900;
+                const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(image.width * scale);
+                canvas.height = Math.round(image.height * scale);
+                const context = canvas.getContext('2d');
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            image.onerror = reject;
+            image.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
 if (reviewForm) {
-    reviewForm.addEventListener('submit', function(e) {
+    reviewForm.addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const nameInput = this.querySelector('input[type="text"]');
@@ -459,12 +494,24 @@ if (reviewForm) {
             return;
         }
 
+        const photoInput = document.getElementById('reviewPhoto');
+        let photo = '';
+        if (photoInput && photoInput.files && photoInput.files[0]) {
+            const file = photoInput.files[0];
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Размер фотографии не должен превышать 5 МБ.');
+                return;
+            }
+            photo = await resizeReviewPhoto(file);
+        }
+
         const review = {
             name: nameInput.value.trim(),
             boiler: boilerInput.value.trim(),
             text: reviewText,
             rating: selectedRating,
-            date: new Date().toISOString()
+            date: new Date().toISOString(),
+            photo: photo
         };
         const updatedReviews = reviews.concat(review);
 
