@@ -8,20 +8,43 @@
     <meta name="description" content="Срочный ремонт и обслуживание газовых котлов в Алматы и области 24/7. Замена насосов от 15 000 ₸, химпромывка от 40 000 ₸. Звоните: +7 771 544 27 86.">
     <meta name="keywords" content="ремонт газовых котлов Алматы, ремонт котлов в области, мастер по газовым котлам 24/7, химпромывка котла Алматы, замена насоса котла">
     <link rel="canonical" href="https://www.remont-kotlov-almaty.com.kz/">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HomeAndConstructionBusiness",
+      "name": "Сервис ремонта газовых котлов Алматы и Алатау",
+      "url": "https://www.remont-kotlov-almaty.com.kz/",
+      "telephone": "+77715442786",
+      "priceRange": "от 15 000 ₸",
+      "openingHours": "Mo-Su 00:00-23:59",
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "Алматы"
+        },
+        {
+          "@type": "City",
+          "name": "Алатау"
+        }
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Алматы",
+        "addressCountry": "KZ"
+      }
+    }
+    </script>
 
     <meta property="og:title" content="Ремонт газовых котлов в Алматы и области 24/7">
     <meta property="og:description" content="Выезд мастера за 30–60 минут. Ремонт Hubert, Navien, Kiturami, Rinnai, Daewoo, Buran, Teploros.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.remont-kotlov-almaty.com.kz/">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=5">
     <link rel="icon" href="img/logo.jpeg" type="image/jpeg">
     <link rel="apple-touch-icon" href="img/logo.jpeg">
 </head>
 <body>
-    <!-- Контейнер для падающего снега -->
-    <div id="snow-container"></div>
-
     <div class="site-wrapper" id="siteWrapper">
         <header class="navbar">
             <div class="container nav-inner">
@@ -83,17 +106,17 @@
                     <h2>Основные услуги по ремонту котлов</h2>
                     <div class="grid">
                         <div class="card">
-                            <img src="img/1.webp" alt="Диагностика и ремонт газового котла" class="card-img">
+                            <img src="img/1.webp" alt="Диагностика и ремонт газового котла" class="card-img" loading="lazy" decoding="async">
                             <h3>Диагностика и ремонт</h3>
                             <p>Устранение ошибок розжига, утечек газа и воды, замена датчиков, газовых клапанов и турбин.</p>
                         </div>
                         <div class="card">
-                            <img src="img/2.webp" alt="Химпромывка теплообменника газового котла" class="card-img">
+                            <img src="img/2.webp" alt="Химпромывка теплообменника газового котла" class="card-img" loading="lazy" decoding="async">
                             <h3>Химпромывка теплообменника</h3>
                             <p>Профессиональная промывка первичных и вторичных теплообменников от накипи для восстановления КПД.</p>
                         </div>
                         <div class="card">
-                            <img src="img/3.webp" alt="Замена запасных частей и насосов" class="card-img">
+                            <img src="img/3.webp" alt="Замена запасных частей и насосов" class="card-img" loading="lazy" decoding="async">
                             <h3>Замена запасных частей</h3>
                             <p>Подбор и установка циркуляционных насосов, трёхходовых клапанов и оригинальных комплектующих.</p>
                         </div>
@@ -102,15 +125,16 @@
             </section>
 
             <!-- БЛОК ОТЗЫВОВ ПЕРЕНЕСЕН ВВЕРХ, СРАЗУ ПОСЛЕ УСЛУГ -->
-            <section id="reviews" class="seo-blocks" style="background: rgba(0, 210, 255, 0.02); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <section id="reviews" class="reviews-section">
                 <div class="container">
-                    <div style="text-align: center; margin-bottom: 30px;">
+                    <div class="reviews-heading">
                         <h2>Отзывы наших клиентов</h2>
-                        <p style="color: #94a3b8; margin-top: 10px;">Здесь будут честные отзывы от реальных людей.</p>
+                        <p>Ваш отзыв помогает другим клиентам сделать выбор.</p>
                     </div>
-                    
-                    <div style="text-align: center; padding: 20px 0;">
-                        <button type="button" class="btn-primary" id="openReviewBtn">Оставить первый отзыв</button>
+                    <div class="reviews-grid" id="reviewsList" aria-live="polite"></div>
+                    <p class="reviews-empty" id="reviewsEmpty">Пока отзывов нет. Будьте первым!</p>
+                    <div class="reviews-actions">
+                        <button type="button" class="btn-primary" id="openReviewBtn">Оставить отзыв</button>
                     </div>
                 </div>
             </section>
@@ -143,6 +167,7 @@
                 <div class="container">
                     <h2>Цены и тарифы</h2>
                     <p>Итоговая стоимость зависит от модели котла, сложности сборки/разборки, а также стоимости запчастей. Точная смета — после диагностики.</p>
+                    <div class="price-table-wrap">
                     <table class="price-table">
                         <thead>
                             <tr>
@@ -184,6 +209,7 @@
                             </tr>
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </section>
             
@@ -318,25 +344,29 @@
             <h3>Оставить отзыв</h3>
             <p style="margin-bottom: 20px;">Поделитесь вашим впечатлением о работе мастера.</p>
             
-            <form id="reviewForm" class="callback-form">
-                <div style="grid-column: 1 / -1; margin-bottom: 10px;">
-                    <label style="color: #94a3b8; font-size: 14px; margin-bottom: 8px; display: block;">Ваша оценка:</label>
-                    <div class="star-rating-input">
-                        <span>☆</span><span>☆</span><span>☆</span><span>☆</span><span>☆</span>
+            <form id="reviewForm" class="callback-form review-form">
+                <div class="review-rating-field">
+                    <label>Ваша оценка:</label>
+                    <div class="star-rating-input" role="group" aria-label="Оценка от 1 до 5">
+                        <button type="button" aria-label="1 звезда" data-rating="1">☆</button>
+                        <button type="button" aria-label="2 звезды" data-rating="2">☆</button>
+                        <button type="button" aria-label="3 звезды" data-rating="3">☆</button>
+                        <button type="button" aria-label="4 звезды" data-rating="4">☆</button>
+                        <button type="button" aria-label="5 звезд" data-rating="5">☆</button>
                     </div>
                 </div>
                 
-                <input type="text" placeholder="Ваше имя" required>
-                <input type="text" placeholder="Марка котла (необязательно)">
+                <input type="text" placeholder="Ваше имя" required maxlength="60">
+                <input type="text" placeholder="Марка котла (необязательно)" maxlength="60">
                 
-                <textarea placeholder="Напишите ваш отзыв здесь..." required style="grid-column: 1 / -1; width: 100%; height: 100px; padding: 14px 18px; font-size: 15px; color: #ffffff; background-color: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; outline: none; resize: none; font-family: inherit;"></textarea>
+                <textarea placeholder="Напишите ваш отзыв здесь..." required maxlength="1000"></textarea>
                 
-                <button type="submit" class="btn-primary" style="grid-column: 1 / -1;">Отправить отзыв</button>
+                <button type="submit" class="btn-primary">Отправить отзыв</button>
             </form>
         </div>
     </div>
 
     <!-- Подключение внешнего скрипта -->
-    <script src="script.js?v=2"></script>
+    <script src="script.js?v=4"></script>
 </body>
 </html>
