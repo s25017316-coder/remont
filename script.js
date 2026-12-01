@@ -3,6 +3,7 @@ const MASTER_PHONE_DISPLAY = '+7 771 544 27 86';
 const API_URL = 'https://boiler-bot.onrender.com/api/lead';
 const STORAGE_KEY = 'boiler_site_state_v2';
 const RATE_LIMIT_KEY = 'boiler_lead_rate_limit_v1';
+const REVIEW_STORAGE_KEY = 'boiler_site_reviews_v1';
 
 const MAX_REQUESTS_PER_WINDOW = 5;
 const WINDOW_DURATION_MS = 20 * 60 * 1000;
@@ -145,11 +146,13 @@ if (citySelect) {
     });
 }
 
+// === БЛОКИРОВКА ВВОДА КАЗАХСКИХ БУКВ В ПОЛЯХ ===
 const kzLettersRegex = /[ӘәІіҢңҒғҮүҰұҚқӨөҺһ]/g;
 
 [clientNameInput, clientPhoneInput, boilerModelInput].forEach(function (input) {
     if (!input) return;
     input.addEventListener('input', function () {
+        // Проверяем и удаляем казахские буквы
         if (kzLettersRegex.test(this.value)) {
             this.value = this.value.replace(kzLettersRegex, '');
         }
@@ -278,9 +281,8 @@ document.querySelectorAll('[data-open-modal]').forEach(function (trigger) {
 
 const openReviewBtn = document.getElementById('openReviewBtn');
 if (openReviewBtn) {
-    openReviewBtn.addEventListener('click', function () {
-        const reviewModal = document.getElementById('reviewModal');
-        if (reviewModal) reviewModal.classList.add('active');
+    openReviewBtn.addEventListener('click', function() {
+        document.getElementById('reviewModal').classList.add('active');
     });
 }
 
@@ -298,149 +300,158 @@ document.querySelectorAll('.legal-modal').forEach(function (modal) {
     });
 });
 
-const starInputs = document.querySelectorAll('.star-rating-input span');
-starInputs.forEach((star, index) => {
-    star.addEventListener('click', () => {
-        starInputs.forEach((s, i) => {
-            if (i <= index) {
-                s.classList.add('active');
-                s.textContent = '★';
-            } else {
-                s.classList.remove('active');
-                s.textContent = '☆';
-            }
+const reviewStars = document.querySelectorAll('.star-rating-input [data-rating]');
+const reviewsList = document.getElementById('reviewsList');
+const reviewsEmpty = document.getElementById('reviewsEmpty');
+let selectedRating = 0;
+let reviews = [];
+
+function loadReviews() {
+    try {
+        const savedReviews = JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) || '[]');
+        if (!Array.isArray(savedReviews)) return [];
+        return savedReviews.filter(function (review) {
+            return review &&
+                typeof review.name === 'string' &&
+                typeof review.text === 'string' &&
+                Number.isInteger(review.rating) &&
+                review.rating >= 1 &&
+                review.rating <= 5 &&
+                typeof review.date === 'string';
         });
-    });
-});
+    } catch (error) {
+        console.error('Не удалось загрузить сохраненные отзывы.', error);
+        return [];
+    }
+}
 
-const reviewForm = document.getElementById('reviewForm');
-if (reviewForm) {
-    reviewForm.addEventListener('submit', function (e) {
-        e.preventDefault();
+function renderReviews() {
+    if (!reviewsList || !reviewsEmpty) return;
+    reviewsList.replaceChildren();
+    reviewsEmpty.hidden = reviews.length > 0;
 
-        const inputs = this.querySelectorAll('input');
-        const nameInputEl = inputs[0];
-        const modelInputEl = inputs[1];
-        const reviewTextArea = this.querySelector('textarea');
+    reviews.slice().reverse().forEach(function (review) {
+        const card = document.createElement('article');
+        card.className = 'review-card';
 
-        const nameInput = nameInputEl ? nameInputEl.value.trim() : '';
-        const modelInput = modelInputEl ? modelInputEl.value.trim() : '';
-        const reviewText = reviewTextArea ? reviewTextArea.value.trim() : '';
+        const meta = document.createElement('div');
+        meta.className = 'review-meta';
 
-        if (kzLettersRegex.test(reviewText) || kzLettersRegex.test(nameInput) || kzLettersRegex.test(modelInput)) {
-            if (reviewTextArea) reviewTextArea.value = reviewText.replace(kzLettersRegex, '');
-            if (nameInputEl) nameInputEl.value = nameInput.replace(kzLettersRegex, '');
-            if (modelInputEl) modelInputEl.value = modelInput.replace(kzLettersRegex, '');
-            alert('Пожалуйста, используйте только русский язык или латиницу.');
-            return;
+        const reviewer = document.createElement('div');
+        reviewer.className = 'reviewer-info';
+
+        const avatar = document.createElement('span');
+        avatar.className = 'avatar';
+        avatar.textContent = review.name.trim().charAt(0).toUpperCase();
+
+        const nameDate = document.createElement('div');
+        nameDate.className = 'name-date';
+        const name = document.createElement('h4');
+        name.textContent = review.name;
+        const date = document.createElement('span');
+        date.textContent = new Date(review.date).toLocaleDateString('ru-RU');
+        nameDate.append(name, date);
+        reviewer.append(avatar, nameDate);
+
+        const rating = document.createElement('span');
+        rating.className = 'review-stars';
+        rating.setAttribute('aria-label', `Оценка: ${review.rating} из 5`);
+        rating.textContent = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+        meta.append(reviewer, rating);
+
+        const text = document.createElement('p');
+        text.className = 'review-text';
+        text.textContent = review.text;
+        card.append(meta, text);
+
+        if (review.boiler) {
+            const boiler = document.createElement('span');
+            boiler.className = 'review-boiler';
+            boiler.textContent = review.boiler;
+            card.append(boiler);
         }
 
-        const activeStars = document.querySelectorAll('.star-rating-input span.active').length;
-        const finalStars = activeStars > 0 ? activeStars : 5;
-        let starsHtml = '';
-        for (let i = 0; i < finalStars; i++) {
-            starsHtml += '★';
-        }
-
-        const firstLetter = nameInput.charAt(0).toUpperCase() || 'К';
-        const modelTag = modelInput ? ` • ${modelInput}` : '';
-
-        const newReviewHtml = `
-            <div class="review-card">
-                <div class="review-meta">
-                    <div class="reviewer-info">
-                        <div class="avatar">${firstLetter}</div>
-                        <div class="name-date">
-                            <h4>${nameInput}</h4>
-                            <span>Только что${modelTag}</span>
-                        </div>
-                    </div>
-                    <div class="review-stars">${starsHtml}</div>
-                </div>
-                <p class="review-text">${reviewText}</p>
-            </div>
-        `;
-
-        const reviewsSectionContainer = document.querySelector('#reviews .container');
-        let reviewsGrid = document.querySelector('.reviews-grid');
-
-        if (!reviewsGrid && reviewsSectionContainer) {
-            reviewsGrid = document.createElement('div');
-            reviewsGrid.className = 'reviews-grid';
-            const btnWrap = openReviewBtn ? openReviewBtn.parentElement : null;
-            if (btnWrap) {
-                reviewsSectionContainer.insertBefore(reviewsGrid, btnWrap);
-            } else {
-                reviewsSectionContainer.appendChild(reviewsGrid);
-            }
-            const emptyHint = reviewsSectionContainer.querySelector('p');
-            if (emptyHint) emptyHint.style.display = 'none';
-            if (openReviewBtn) openReviewBtn.textContent = 'Оставить отзыв';
-        }
-
-        if (reviewsGrid) {
-            reviewsGrid.insertAdjacentHTML('afterbegin', newReviewHtml);
-        }
-
-        alert('Спасибо! Ваш отзыв добавлен.');
-        const reviewModal = document.getElementById('reviewModal');
-        if (reviewModal) reviewModal.classList.remove('active');
-        this.reset();
-        starInputs.forEach(s => {
-            s.classList.remove('active');
-            s.textContent = '☆';
-        });
+        reviewsList.append(card);
     });
 }
 
-window.addEventListener('DOMContentLoaded', function () {
-    const snowContainer = document.getElementById('snow-container');
-    if (snowContainer) {
-        const maxSnowflakes = 40;
+function updateReviewStars() {
+    reviewStars.forEach(function (star) {
+        const isSelected = Number(star.dataset.rating) <= selectedRating;
+        star.classList.toggle('active', isSelected);
+        star.textContent = isSelected ? '★' : '☆';
+        star.setAttribute('aria-pressed', String(Number(star.dataset.rating) === selectedRating));
+    });
+}
 
-        function createSnowflake() {
-            const snowflake = document.createElement('div');
-            snowflake.classList.add('snowflake');
+reviews = loadReviews();
+renderReviews();
 
-            const size = Math.random() * 4 + 2;
-            snowflake.style.width = `${size}px`;
-            snowflake.style.height = `${size}px`;
+reviewStars.forEach(function (star) {
+    star.addEventListener('click', function () {
+        selectedRating = Number(this.dataset.rating);
+        updateReviewStars();
+    });
+});
 
-            snowflake.style.left = `${Math.random() * 100}vw`;
-
-            const duration = Math.random() * 7 + 5;
-            snowflake.style.animationDuration = `${duration}s`;
-
-            const delay = Math.random() * 5;
-            snowflake.style.animationDelay = `-${delay}s`;
-
-            snowContainer.appendChild(snowflake);
-
-            setTimeout(() => {
-                snowflake.remove();
-                createSnowflake();
-            }, duration * 1000);
+// Отправка формы отзыва
+const reviewForm = document.getElementById('reviewForm');
+if (reviewForm) {
+    reviewForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const nameInput = this.querySelector('input[type="text"]');
+        const boilerInput = this.querySelectorAll('input[type="text"]')[1];
+        const reviewText = this.querySelector('textarea').value.trim();
+        // Очищаем отзыв от казахских букв, если они там есть
+        kzLettersRegex.lastIndex = 0;
+        if (kzLettersRegex.test(reviewText)) {
+            this.querySelector('textarea').value = reviewText.replace(kzLettersRegex, '');
+            alert('Пожалуйста, используйте только русский язык или латиницу.');
+            return; // Останавливаем отправку, чтобы человек переписал
         }
 
-        for (let i = 0; i < maxSnowflakes; i++) {
-            createSnowflake();
+        if (!nameInput.value.trim() || !reviewText) {
+            alert('Укажите имя и текст отзыва.');
+            return;
         }
-    }
+        if (!selectedRating) {
+            alert('Пожалуйста, выберите оценку.');
+            return;
+        }
 
+        const review = {
+            name: nameInput.value.trim(),
+            boiler: boilerInput.value.trim(),
+            text: reviewText,
+            rating: selectedRating,
+            date: new Date().toISOString()
+        };
+        const updatedReviews = reviews.concat(review);
+
+        try {
+            localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(updatedReviews));
+        } catch (error) {
+            console.error('Не удалось сохранить отзыв.', error);
+            alert('Не удалось сохранить отзыв в этом браузере. Освободите место в хранилище и попробуйте снова.');
+            return;
+        }
+
+        reviews = updatedReviews;
+        renderReviews();
+        alert('Спасибо! Отзыв сохранен в этом браузере и останется после обновления страницы.');
+        document.getElementById('reviewModal').classList.remove('active');
+        this.reset();
+        selectedRating = 0;
+        updateReviewStars();
+    });
+}
+
+// Запуск при загрузке страницы
+window.addEventListener('DOMContentLoaded', function() {
     const today = new Date().toDateString();
     if (localStorage.getItem('last_view_date') !== today) {
         localStorage.setItem('last_view_date', today);
         fetch('https://boiler-analytics.onrender.com/track', { mode: 'no-cors' }).catch(() => {});
     }
-
-    fetch('schema.json')
-        .then(res => res.ok ? res.text() : null)
-        .then(jsonText => {
-            if (!jsonText) return;
-            const ldScript = document.createElement('script');
-            ldScript.type = 'application/ld+json';
-            ldScript.textContent = jsonText;
-            document.body.appendChild(ldScript);
-        })
-        .catch(() => {});
 });
