@@ -145,13 +145,11 @@ if (citySelect) {
     });
 }
 
-// === БЛОКИРОВКА ВВОДА КАЗАХСКИХ БУКВ В ПОЛЯХ ===
 const kzLettersRegex = /[ӘәІіҢңҒғҮүҰұҚқӨөҺһ]/g;
 
 [clientNameInput, clientPhoneInput, boilerModelInput].forEach(function (input) {
     if (!input) return;
     input.addEventListener('input', function () {
-        // Проверяем и удаляем казахские буквы
         if (kzLettersRegex.test(this.value)) {
             this.value = this.value.replace(kzLettersRegex, '');
         }
@@ -278,9 +276,13 @@ document.querySelectorAll('[data-open-modal]').forEach(function (trigger) {
     });
 });
 
-document.getElementById('openReviewBtn').addEventListener('click', function() {
-    document.getElementById('reviewModal').classList.add('active');
-});
+const openReviewBtn = document.getElementById('openReviewBtn');
+if (openReviewBtn) {
+    openReviewBtn.addEventListener('click', function () {
+        const reviewModal = document.getElementById('reviewModal');
+        if (reviewModal) reviewModal.classList.add('active');
+    });
+}
 
 document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -296,7 +298,6 @@ document.querySelectorAll('.legal-modal').forEach(function (modal) {
     });
 });
 
-// Интерактивные звезды в форме отзыва
 const starInputs = document.querySelectorAll('.star-rating-input span');
 starInputs.forEach((star, index) => {
     star.addEventListener('click', () => {
@@ -312,22 +313,78 @@ starInputs.forEach((star, index) => {
     });
 });
 
-// Отправка формы отзыва
 const reviewForm = document.getElementById('reviewForm');
 if (reviewForm) {
-    reviewForm.addEventListener('submit', function(e) {
+    reviewForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        
-        const reviewText = this.querySelector('textarea').value;
-        // Очищаем отзыв от казахских букв, если они там есть
-        if (kzLettersRegex.test(reviewText)) {
-            this.querySelector('textarea').value = reviewText.replace(kzLettersRegex, '');
+
+        const inputs = this.querySelectorAll('input');
+        const nameInputEl = inputs[0];
+        const modelInputEl = inputs[1];
+        const reviewTextArea = this.querySelector('textarea');
+
+        const nameInput = nameInputEl ? nameInputEl.value.trim() : '';
+        const modelInput = modelInputEl ? modelInputEl.value.trim() : '';
+        const reviewText = reviewTextArea ? reviewTextArea.value.trim() : '';
+
+        if (kzLettersRegex.test(reviewText) || kzLettersRegex.test(nameInput) || kzLettersRegex.test(modelInput)) {
+            if (reviewTextArea) reviewTextArea.value = reviewText.replace(kzLettersRegex, '');
+            if (nameInputEl) nameInputEl.value = nameInput.replace(kzLettersRegex, '');
+            if (modelInputEl) modelInputEl.value = modelInput.replace(kzLettersRegex, '');
             alert('Пожалуйста, используйте только русский язык или латиницу.');
-            return; // Останавливаем отправку, чтобы человек переписал
+            return;
         }
 
-        alert('Спасибо! Ваш отзыв отправлен на модерацию.');
-        document.getElementById('reviewModal').classList.remove('active');
+        const activeStars = document.querySelectorAll('.star-rating-input span.active').length;
+        const finalStars = activeStars > 0 ? activeStars : 5;
+        let starsHtml = '';
+        for (let i = 0; i < finalStars; i++) {
+            starsHtml += '★';
+        }
+
+        const firstLetter = nameInput.charAt(0).toUpperCase() || 'К';
+        const modelTag = modelInput ? ` • ${modelInput}` : '';
+
+        const newReviewHtml = `
+            <div class="review-card">
+                <div class="review-meta">
+                    <div class="reviewer-info">
+                        <div class="avatar">${firstLetter}</div>
+                        <div class="name-date">
+                            <h4>${nameInput}</h4>
+                            <span>Только что${modelTag}</span>
+                        </div>
+                    </div>
+                    <div class="review-stars">${starsHtml}</div>
+                </div>
+                <p class="review-text">${reviewText}</p>
+            </div>
+        `;
+
+        const reviewsSectionContainer = document.querySelector('#reviews .container');
+        let reviewsGrid = document.querySelector('.reviews-grid');
+
+        if (!reviewsGrid && reviewsSectionContainer) {
+            reviewsGrid = document.createElement('div');
+            reviewsGrid.className = 'reviews-grid';
+            const btnWrap = openReviewBtn ? openReviewBtn.parentElement : null;
+            if (btnWrap) {
+                reviewsSectionContainer.insertBefore(reviewsGrid, btnWrap);
+            } else {
+                reviewsSectionContainer.appendChild(reviewsGrid);
+            }
+            const emptyHint = reviewsSectionContainer.querySelector('p');
+            if (emptyHint) emptyHint.style.display = 'none';
+            if (openReviewBtn) openReviewBtn.textContent = 'Оставить отзыв';
+        }
+
+        if (reviewsGrid) {
+            reviewsGrid.insertAdjacentHTML('afterbegin', newReviewHtml);
+        }
+
+        alert('Спасибо! Ваш отзыв добавлен.');
+        const reviewModal = document.getElementById('reviewModal');
+        if (reviewModal) reviewModal.classList.remove('active');
         this.reset();
         starInputs.forEach(s => {
             s.classList.remove('active');
@@ -336,9 +393,7 @@ if (reviewForm) {
     });
 }
 
-// Запуск при загрузке страницы
-window.addEventListener('DOMContentLoaded', function() {
-    // === АНИМАЦИЯ ПАДАЮЩЕГО СНЕГА ===
+window.addEventListener('DOMContentLoaded', function () {
     const snowContainer = document.getElementById('snow-container');
     if (snowContainer) {
         const maxSnowflakes = 40;
@@ -377,7 +432,7 @@ window.addEventListener('DOMContentLoaded', function() {
         localStorage.setItem('last_view_date', today);
         fetch('https://boiler-analytics.onrender.com/track', { mode: 'no-cors' }).catch(() => {});
     }
-    
+
     fetch('schema.json')
         .then(res => res.ok ? res.text() : null)
         .then(jsonText => {
