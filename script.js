@@ -4,6 +4,7 @@ const API_URL = 'https://boiler-bot.onrender.com/api/lead';
 const STORAGE_KEY = 'boiler_site_state_v2';
 const RATE_LIMIT_KEY = 'boiler_lead_rate_limit_v1';
 const REVIEW_STORAGE_KEY = 'boiler_site_reviews_v1';
+const ANALYTICS_REVIEW_URL = 'https://boiler-analytics.onrender.com/reviews';
 
 const MAX_REQUESTS_PER_WINDOW = 5;
 const WINDOW_DURATION_MS = 20 * 60 * 1000;
@@ -387,6 +388,44 @@ function updateReviewStars() {
 reviews = loadReviews();
 renderReviews();
 
+async function syncAnalyticsReviews() {
+    try {
+        const response = await fetch(ANALYTICS_REVIEW_URL);
+        if (!response.ok) return;
+        const remoteReviews = await response.json();
+        if (!Array.isArray(remoteReviews)) return;
+
+        const knownReviews = reviews.concat(remoteReviews).filter(function (review) {
+            return review &&
+                typeof review.name === 'string' &&
+                typeof review.text === 'string' &&
+                Number.isInteger(review.rating) &&
+                review.rating >= 1 &&
+                review.rating <= 5;
+        }).map(function (review) {
+            return Object.assign({}, review, {
+                date: typeof review.date === 'string' ? review.date : new Date().toISOString()
+            });
+        });
+
+        const uniqueReviews = knownReviews.filter(function (review, index, list) {
+            return list.findIndex(function (item) {
+                return item.name === review.name &&
+                    item.text === review.text &&
+                    item.rating === review.rating;
+            }) === index;
+        });
+
+        reviews = uniqueReviews;
+        localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviews));
+        renderReviews();
+    } catch (error) {
+        console.error('Не удалось загрузить отзывы из аналитики.', error);
+    }
+}
+
+syncAnalyticsReviews();
+
 reviewStars.forEach(function (star) {
     star.addEventListener('click', function () {
         selectedRating = Number(this.dataset.rating);
@@ -399,7 +438,7 @@ const reviewForm = document.getElementById('reviewForm');
 if (reviewForm) {
     reviewForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        
+
         const nameInput = this.querySelector('input[type="text"]');
         const boilerInput = this.querySelectorAll('input[type="text"]')[1];
         const reviewText = this.querySelector('textarea').value.trim();
@@ -439,7 +478,20 @@ if (reviewForm) {
 
         reviews = updatedReviews;
         renderReviews();
-        alert('Спасибо! Отзыв сохранен в этом браузере и останется после обновления страницы.');
+
+        fetch(ANALYTICS_REVIEW_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(review)
+        })
+        .then(function (response) {
+            if (!response.ok) throw new Error('Не удалось отправить отзыв');
+        })
+        .catch(function (error) {
+            console.error(error);
+        });
+
+        alert('Спасибо! Отзыв отправлен.');
         document.getElementById('reviewModal').classList.remove('active');
         this.reset();
         selectedRating = 0;
