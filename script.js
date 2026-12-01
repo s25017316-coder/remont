@@ -10,10 +10,6 @@ const WINDOW_DURATION_MS = 20 * 60 * 1000;
 const citySelect = document.getElementById('citySelect');
 const customDistrictGroup = document.getElementById('customDistrictGroup');
 const customDistrictInput = document.getElementById('customDistrict');
-const sourceSelect = document.getElementById('source');
-const entryForm = document.getElementById('entryForm');
-const welcomeModal = document.getElementById('welcomeModal');
-const siteWrapper = document.getElementById('siteWrapper');
 const displayLocation = document.getElementById('displayLocation');
 const callbackForm = document.getElementById('callbackForm');
 const callSummary = document.getElementById('callSummary');
@@ -26,7 +22,7 @@ const privacyConsentInput = document.getElementById('privacyConsent');
 
 const defaultState = {
     entered: false,
-    location: 'Алматы и Алатау',
+    location: 'Алматы',
     source: 'Сайт / Поиск',
     name: '',
     phone: '',
@@ -58,9 +54,7 @@ function loadRateLimitData() {
     const now = Date.now();
     try {
         const raw = localStorage.getItem(RATE_LIMIT_KEY);
-        if (!raw) {
-            return { timestamps: [], blockedUntil: 0 };
-        }
+        if (!raw) return { timestamps: [], blockedUntil: 0 };
         const parsed = JSON.parse(raw);
         const validTimestamps = Array.isArray(parsed.timestamps)
             ? parsed.timestamps.filter(ts => typeof ts === 'number' && (now - ts) < WINDOW_DURATION_MS)
@@ -84,10 +78,7 @@ function formatRemainingTime(ms) {
     const totalSeconds = Math.max(1, Math.ceil(ms / 1000));
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
-    if (minutes > 0) {
-        return `${minutes} мин ${seconds} сек`;
-    }
-    return `${seconds} сек`;
+    return minutes > 0 ? `${minutes} мин ${seconds} сек` : `${seconds} сек`;
 }
 
 function checkRateLimit() {
@@ -95,11 +86,7 @@ function checkRateLimit() {
     const data = loadRateLimitData();
 
     if (data.blockedUntil > now) {
-        return {
-            allowed: false,
-            remainingMs: data.blockedUntil - now,
-            remainingAttempts: 0
-        };
+        return { allowed: false, remainingMs: data.blockedUntil - now, remainingAttempts: 0 };
     }
 
     if (data.blockedUntil !== 0 && data.blockedUntil <= now) {
@@ -109,11 +96,7 @@ function checkRateLimit() {
     }
 
     const remainingAttempts = Math.max(0, MAX_REQUESTS_PER_WINDOW - data.timestamps.length);
-    return {
-        allowed: remainingAttempts > 0,
-        remainingMs: 0,
-        remainingAttempts: remainingAttempts
-    };
+    return { allowed: remainingAttempts > 0, remainingMs: 0, remainingAttempts: remainingAttempts };
 }
 
 function recordRequestAttempt() {
@@ -131,9 +114,7 @@ function recordRequestAttempt() {
 
 function updateWhatsappLink() {
     if (!whatsappBtn) return;
-    const welcomeText = encodeURIComponent(
-        `Здравствуйте! Нужен ремонт газового котла (24/7). Локация: ${selectedLocation}.`
-    );
+    const welcomeText = encodeURIComponent(`Здравствуйте! Нужен ремонт газового котла (24/7). Локация: ${selectedLocation}.`);
     whatsappBtn.href = `https://wa.me/${MASTER_PHONE}?text=${welcomeText}`;
 }
 
@@ -141,80 +122,40 @@ function applyStateToUI() {
     if (displayLocation) {
         displayLocation.textContent = '📍 ' + selectedLocation + ' • 24/7';
     }
-    if (citySelect && selectedLocation && selectedLocation !== 'Алматы и Алатау') {
+    if (citySelect && selectedLocation && selectedLocation !== 'Алматы') {
         const hasOption = Array.from(citySelect.options).some(opt => opt.value === selectedLocation);
-        if (hasOption) {
-            citySelect.value = selectedLocation;
-        }
+        if (hasOption) citySelect.value = selectedLocation;
     }
     if (clientNameInput && state.name) clientNameInput.value = state.name;
     if (clientPhoneInput && state.phone) clientPhoneInput.value = state.phone;
     if (boilerModelInput && state.model) boilerModelInput.value = state.model;
-
-    if (sourceSelect && state.source && state.source !== 'Не указан') {
-        sourceSelect.value = state.source;
-    }
-
     updateWhatsappLink();
-
-    if (state.entered) {
-        if (welcomeModal) welcomeModal.style.display = 'none';
-        if (siteWrapper) siteWrapper.style.display = 'block';
-    }
 }
 
 applyStateToUI();
 
 if (citySelect) {
     citySelect.addEventListener('change', function () {
-        if (this.value === 'other_district' && customDistrictGroup && customDistrictInput) {
-            customDistrictGroup.style.display = 'block';
-            customDistrictInput.required = true;
-        } else {
-            if (customDistrictGroup) customDistrictGroup.style.display = 'none';
-            if (customDistrictInput) {
-                customDistrictInput.required = false;
-                customDistrictInput.value = '';
-            }
-            selectedLocation = this.value || 'Алматы и Алатау';
-            saveState({ location: selectedLocation });
-            if (displayLocation) {
-                displayLocation.textContent = '📍 ' + selectedLocation + ' • 24/7';
-            }
-            updateWhatsappLink();
-        }
-    });
-}
-
-if (entryForm) {
-    entryForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        selectedLocation = citySelect && citySelect.value === 'other_district'
-            ? ((customDistrictInput && customDistrictInput.value.trim()) || 'Алматы и Алатау')
-            : ((citySelect && citySelect.value) || 'Алматы и Алатау');
-
-        selectedSource = (sourceSelect && sourceSelect.value) || 'Не указан';
-
-        saveState({
-            entered: true,
-            location: selectedLocation,
-            source: selectedSource
-        });
-
+        selectedLocation = this.value || 'Алматы';
+        saveState({ location: selectedLocation });
         if (displayLocation) {
             displayLocation.textContent = '📍 ' + selectedLocation + ' • 24/7';
         }
         updateWhatsappLink();
-
-        if (welcomeModal) welcomeModal.style.display = 'none';
-        if (siteWrapper) siteWrapper.style.display = 'block';
     });
 }
+
+// === БЛОКИРОВКА ВВОДА КАЗАХСКИХ БУКВ В ПОЛЯХ ===
+const kzLettersRegex = /[ӘәІіҢңҒғҮүҰұҚқӨөҺһ]/g;
 
 [clientNameInput, clientPhoneInput, boilerModelInput].forEach(function (input) {
     if (!input) return;
     input.addEventListener('input', function () {
+        // Проверяем и удаляем казахские буквы
+        if (kzLettersRegex.test(this.value)) {
+            this.value = this.value.replace(kzLettersRegex, '');
+        }
+
         saveState({
             name: clientNameInput ? clientNameInput.value : '',
             phone: clientPhoneInput ? clientPhoneInput.value : '',
@@ -250,9 +191,7 @@ if (callbackForm) {
         const name = clientNameInput ? clientNameInput.value.trim() : '';
         const phone = clientPhoneInput ? clientPhoneInput.value.trim() : '';
         const model = boilerModelInput ? (boilerModelInput.value.trim() || 'не указана') : 'не указана';
-        const formLocation = (citySelect && citySelect.value && citySelect.value !== 'other_district')
-            ? citySelect.value
-            : selectedLocation;
+        const formLocation = (citySelect && citySelect.value) ? citySelect.value : selectedLocation;
 
         selectedLocation = formLocation;
         saveState({ location: selectedLocation });
@@ -289,9 +228,7 @@ if (callbackForm) {
             })
         })
         .then(function (res) {
-            if (!res.ok) {
-                throw new Error('Ошибка сервера');
-            }
+            if (!res.ok) throw new Error('Ошибка сервера');
             return res.json();
         })
         .then(function () {
@@ -341,6 +278,10 @@ document.querySelectorAll('[data-open-modal]').forEach(function (trigger) {
     });
 });
 
+document.getElementById('openReviewBtn').addEventListener('click', function() {
+    document.getElementById('reviewModal').classList.add('active');
+});
+
 document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
     btn.addEventListener('click', function () {
         const modalId = this.getAttribute('data-close-modal');
@@ -351,18 +292,89 @@ document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
 
 document.querySelectorAll('.legal-modal').forEach(function (modal) {
     modal.addEventListener('click', function (e) {
-        if (e.target === modal) {
-            modal.classList.remove('active');
-        }
+        if (e.target === modal) modal.classList.remove('active');
     });
 });
 
-window.addEventListener('DOMContentLoaded', function () {
-    const today = new Date().toDateString(); 
-    
-    // Если сегодня с этого браузера еще не заходили
+// Интерактивные звезды в форме отзыва
+const starInputs = document.querySelectorAll('.star-rating-input span');
+starInputs.forEach((star, index) => {
+    star.addEventListener('click', () => {
+        starInputs.forEach((s, i) => {
+            if (i <= index) {
+                s.classList.add('active');
+                s.textContent = '★';
+            } else {
+                s.classList.remove('active');
+                s.textContent = '☆';
+            }
+        });
+    });
+});
+
+// Отправка формы отзыва
+const reviewForm = document.getElementById('reviewForm');
+if (reviewForm) {
+    reviewForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const reviewText = this.querySelector('textarea').value;
+        // Очищаем отзыв от казахских букв, если они там есть
+        if (kzLettersRegex.test(reviewText)) {
+            this.querySelector('textarea').value = reviewText.replace(kzLettersRegex, '');
+            alert('Пожалуйста, используйте только русский язык или латиницу.');
+            return; // Останавливаем отправку, чтобы человек переписал
+        }
+
+        alert('Спасибо! Ваш отзыв отправлен на модерацию.');
+        document.getElementById('reviewModal').classList.remove('active');
+        this.reset();
+        starInputs.forEach(s => {
+            s.classList.remove('active');
+            s.textContent = '☆';
+        });
+    });
+}
+
+// Запуск при загрузке страницы
+window.addEventListener('DOMContentLoaded', function() {
+    // === АНИМАЦИЯ ПАДАЮЩЕГО СНЕГА ===
+    const snowContainer = document.getElementById('snow-container');
+    if (snowContainer) {
+        const maxSnowflakes = 40;
+
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+
+            const size = Math.random() * 4 + 2;
+            snowflake.style.width = `${size}px`;
+            snowflake.style.height = `${size}px`;
+
+            snowflake.style.left = `${Math.random() * 100}vw`;
+
+            const duration = Math.random() * 7 + 5;
+            snowflake.style.animationDuration = `${duration}s`;
+
+            const delay = Math.random() * 5;
+            snowflake.style.animationDelay = `-${delay}s`;
+
+            snowContainer.appendChild(snowflake);
+
+            setTimeout(() => {
+                snowflake.remove();
+                createSnowflake();
+            }, duration * 1000);
+        }
+
+        for (let i = 0; i < maxSnowflakes; i++) {
+            createSnowflake();
+        }
+    }
+
+    const today = new Date().toDateString();
     if (localStorage.getItem('last_view_date') !== today) {
-        localStorage.setItem('last_view_date', today); // Сразу блокируем повторные отправки
+        localStorage.setItem('last_view_date', today);
         fetch('https://boiler-analytics.onrender.com/track', { mode: 'no-cors' }).catch(() => {});
     }
     
