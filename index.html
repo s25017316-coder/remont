@@ -212,7 +212,7 @@
                     </div>
                 </div>
             </section>
-            
+
             <section id="geo" class="seo-blocks">
                 <div class="container">
                     <h2>Алматы и Алматинская область</h2>
@@ -343,7 +343,7 @@
             <button type="button" class="legal-modal-close" data-close-modal="reviewModal">&times;</button>
             <h3>Оставить отзыв</h3>
             <p style="margin-bottom: 20px;">Поделитесь вашим впечатлением о работе мастера.</p>
-            
+
             <form id="reviewForm" class="callback-form review-form">
                 <div class="review-rating-field">
                     <label>Ваша оценка:</label>
@@ -355,18 +355,22 @@
                         <button type="button" aria-label="5 звезд" data-rating="5">☆</button>
                     </div>
                 </div>
-                
+
                 <input type="text" placeholder="Ваше имя" required maxlength="60">
                 <input type="text" placeholder="Марка котла (необязательно)" maxlength="60">
-                
+
                 <textarea placeholder="Напишите ваш отзыв здесь..." required maxlength="1000"></textarea>
-                
+                <label class="review-photo-field">
+                    Фото отзыва (необязательно)
+                    <input type="file" id="reviewPhoto" accept="image/jpeg,image/png,image/webp">
+                </label>
+
                 <button type="submit" class="btn-primary">Отправить отзыв</button>
             </form>
         </div>
     </div>
 
     <!-- Подключение внешнего скрипта -->
-    <script src="script.js?v=4"></script>
+    <script src="script.js?v=5"></script>
 </body>
 </html>
