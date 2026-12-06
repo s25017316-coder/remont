@@ -4,7 +4,6 @@ const API_URL = 'https://boiler-bot.onrender.com/api/lead';
 const STORAGE_KEY = 'boiler_site_state_v2';
 const RATE_LIMIT_KEY = 'boiler_lead_rate_limit_v1';
 const REVIEW_STORAGE_KEY = 'boiler_site_reviews_v1';
-const ANALYTICS_REVIEW_URL = 'https://boiler-analytics.onrender.com/reviews';
 
 const MAX_REQUESTS_PER_WINDOW = 5;
 const WINDOW_DURATION_MS = 20 * 60 * 1000;
@@ -147,13 +146,11 @@ if (citySelect) {
     });
 }
 
-// === БЛОКИРОВКА ВВОДА КАЗАХСКИХ БУКВ В ПОЛЯХ ===
 const kzLettersRegex = /[ӘәІіҢңҒғҮүҰұҚқӨөҺһ]/g;
 
 [clientNameInput, clientPhoneInput, boilerModelInput].forEach(function (input) {
     if (!input) return;
     input.addEventListener('input', function () {
-        // Проверяем и удаляем казахские буквы
         if (kzLettersRegex.test(this.value)) {
             this.value = this.value.replace(kzLettersRegex, '');
         }
@@ -331,10 +328,7 @@ function renderReviews() {
     reviewsList.replaceChildren();
     reviewsEmpty.hidden = reviews.length > 0;
 
-    reviews.slice().sort(function (a, b) {
-        if (b.rating !== a.rating) return b.rating - a.rating;
-        return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime();
-    }).forEach(function (review) {
+    reviews.slice().reverse().forEach(function (review) {
         const card = document.createElement('article');
         card.className = 'review-card';
 
@@ -368,15 +362,6 @@ function renderReviews() {
         text.textContent = review.text;
         card.append(meta, text);
 
-        if (typeof review.photo === 'string' && review.photo) {
-            const photo = document.createElement('img');
-            photo.className = 'review-photo';
-            photo.src = review.photo;
-            photo.alt = `Фото отзыва от ${review.name}`;
-            photo.loading = 'lazy';
-            card.append(photo);
-        }
-
         if (review.boiler) {
             const boiler = document.createElement('span');
             boiler.className = 'review-boiler';
@@ -400,44 +385,6 @@ function updateReviewStars() {
 reviews = loadReviews();
 renderReviews();
 
-async function syncAnalyticsReviews() {
-    try {
-        const response = await fetch(ANALYTICS_REVIEW_URL);
-        if (!response.ok) return;
-        const remoteReviews = await response.json();
-        if (!Array.isArray(remoteReviews)) return;
-
-        const knownReviews = reviews.concat(remoteReviews).filter(function (review) {
-            return review &&
-                typeof review.name === 'string' &&
-                typeof review.text === 'string' &&
-                Number.isInteger(review.rating) &&
-                review.rating >= 1 &&
-                review.rating <= 5;
-        }).map(function (review) {
-            return Object.assign({}, review, {
-                date: typeof review.date === 'string' ? review.date : new Date().toISOString()
-            });
-        });
-
-        const uniqueReviews = knownReviews.filter(function (review, index, list) {
-            return list.findIndex(function (item) {
-                return item.name === review.name &&
-                    item.text === review.text &&
-                    item.rating === review.rating;
-            }) === index;
-        });
-
-        reviews = uniqueReviews;
-        localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviews));
-        renderReviews();
-    } catch (error) {
-        console.error('Не удалось загрузить отзывы из аналитики.', error);
-    }
-}
-
-syncAnalyticsReviews();
-
 reviewStars.forEach(function (star) {
     star.addEventListener('click', function () {
         selectedRating = Number(this.dataset.rating);
@@ -445,44 +392,19 @@ reviewStars.forEach(function (star) {
     });
 });
 
-// Отправка формы отзыва
 const reviewForm = document.getElementById('reviewForm');
-function resizeReviewPhoto(file) {
-    return new Promise(function (resolve, reject) {
-        const reader = new FileReader();
-        reader.onload = function () {
-            const image = new Image();
-            image.onload = function () {
-                const maxSize = 900;
-                const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.round(image.width * scale);
-                canvas.height = Math.round(image.height * scale);
-                const context = canvas.getContext('2d');
-                context.drawImage(image, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL('image/jpeg', 0.78));
-            };
-            image.onerror = reject;
-            image.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-}
-
 if (reviewForm) {
-    reviewForm.addEventListener('submit', async function(e) {
+    reviewForm.addEventListener('submit', function(e) {
         e.preventDefault();
-
+        
         const nameInput = this.querySelector('input[type="text"]');
         const boilerInput = this.querySelectorAll('input[type="text"]')[1];
         const reviewText = this.querySelector('textarea').value.trim();
-        // Очищаем отзыв от казахских букв, если они там есть
         kzLettersRegex.lastIndex = 0;
         if (kzLettersRegex.test(reviewText)) {
             this.querySelector('textarea').value = reviewText.replace(kzLettersRegex, '');
             alert('Пожалуйста, используйте только русский язык или латиницу.');
-            return; // Останавливаем отправку, чтобы человек переписал
+            return;
         }
 
         if (!nameInput.value.trim() || !reviewText) {
@@ -494,24 +416,12 @@ if (reviewForm) {
             return;
         }
 
-        const photoInput = document.getElementById('reviewPhoto');
-        let photo = '';
-        if (photoInput && photoInput.files && photoInput.files[0]) {
-            const file = photoInput.files[0];
-            if (file.size > 5 * 1024 * 1024) {
-                alert('Размер фотографии не должен превышать 5 МБ.');
-                return;
-            }
-            photo = await resizeReviewPhoto(file);
-        }
-
         const review = {
             name: nameInput.value.trim(),
             boiler: boilerInput.value.trim(),
             text: reviewText,
             rating: selectedRating,
-            date: new Date().toISOString(),
-            photo: photo
+            date: new Date().toISOString()
         };
         const updatedReviews = reviews.concat(review);
 
@@ -525,20 +435,7 @@ if (reviewForm) {
 
         reviews = updatedReviews;
         renderReviews();
-
-        fetch(ANALYTICS_REVIEW_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(review)
-        })
-        .then(function (response) {
-            if (!response.ok) throw new Error('Не удалось отправить отзыв');
-        })
-        .catch(function (error) {
-            console.error(error);
-        });
-
-        alert('Спасибо! Отзыв отправлен.');
+        alert('Спасибо! Отзыв сохранен в этом браузере и останется после обновления страницы.');
         document.getElementById('reviewModal').classList.remove('active');
         this.reset();
         selectedRating = 0;
@@ -546,11 +443,21 @@ if (reviewForm) {
     });
 }
 
-// Запуск при загрузке страницы
 window.addEventListener('DOMContentLoaded', function() {
     const today = new Date().toDateString();
     if (localStorage.getItem('last_view_date') !== today) {
         localStorage.setItem('last_view_date', today);
         fetch('https://boiler-analytics.onrender.com/track', { mode: 'no-cors' }).catch(() => {});
     }
+
+    fetch('schema.json')
+        .then(res => res.ok ? res.text() : null)
+        .then(jsonText => {
+            if (!jsonText) return;
+            const ldScript = document.createElement('script');
+            ldScript.type = 'application/ld+json';
+            ldScript.textContent = jsonText;
+            document.body.appendChild(ldScript);
+        })
+        .catch(() => {});
 });
