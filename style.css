@@ -126,9 +126,66 @@ a {
     overflow: hidden;
     padding: 92px 0 100px;
     background:
-        radial-gradient(ellipse at 85% 20%, rgba(0, 210, 255, 0.14), transparent 34%),
+        linear-gradient(90deg, rgba(5, 8, 15, 0.92), rgba(5, 8, 15, 0.68)),
+        url("img/OIP.webp") center 42% / cover no-repeat,
         linear-gradient(125deg, #05080f 0%, #0b1522 70%, #102336 100%);
+    background-attachment: scroll, fixed, scroll;
     color: white;
+}
+
+.district-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.district-links a {
+    padding: 7px 11px;
+    border: 1px solid rgba(0, 210, 255, 0.25);
+    border-radius: 999px;
+    background: rgba(0, 210, 255, 0.06);
+    color: var(--color-primary-dark);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.district-links a:hover {
+    border-color: var(--color-primary);
+    background: rgba(0, 210, 255, 0.14);
+    color: var(--color-ink);
+}
+
+.whatsapp-float {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 200;
+    display: inline-flex;
+    min-height: 54px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    background: #20b95a;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+    color: white;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.whatsapp-float:hover {
+    transform: translateY(-3px);
+    background: #159447;
+}
+
+.whatsapp-float-icon {
+    font-size: 22px;
+    line-height: 1;
 }
 
 .hero::after {
@@ -801,24 +858,6 @@ button[type="submit"]:active {
     resize: vertical;
 }
 
-.review-photo-field {
-    grid-column: 1 / -1;
-    color: var(--color-muted);
-    font-size: 14px;
-}
-
-.review-photo-field input {
-    margin-top: 8px;
-    padding: 9px;
-}
-
-.review-photo {
-    width: 100%;
-    max-height: 260px;
-    border-radius: 10px;
-    object-fit: cover;
-}
-
 .review-form button[type="submit"] {
     margin-top: 2px;
 }
@@ -860,6 +899,14 @@ button[type="submit"]:active {
 @media (max-width: 600px) {
     .container {
         width: calc(100% - 28px);
+    }
+
+    .whatsapp-float {
+        right: 14px;
+        bottom: 14px;
+        min-height: 50px;
+        padding: 10px 15px;
+        font-size: 14px;
     }
 
     .navbar {
@@ -986,5 +1033,96 @@ button[type="submit"]:active {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+}
+
+.weather-effects {
+    position: fixed;
+    z-index: 40;
+    overflow: hidden;
+    pointer-events: none;
+    inset: 0;
+}
+
+.weather-snow,
+.weather-rain {
+    position: absolute;
+    overflow: hidden;
+    inset: 0;
+}
+
+.weather-snowflake,
+.weather-raindrop {
+    position: absolute;
+    top: -30px;
+    left: var(--weather-left);
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+    animation-delay: var(--weather-delay);
+}
+
+.weather-snowflake {
+    width: var(--weather-size);
+    height: var(--weather-size);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 8px rgba(220, 244, 255, 0.7);
+    animation-name: weather-snow-fall;
+    animation-duration: var(--weather-duration);
+}
+
+.weather-raindrop {
+    width: 2px;
+    height: var(--weather-size);
+    border-radius: 50%;
+    background: linear-gradient(transparent, rgba(190, 220, 255, 0.75));
+    animation-name: weather-rain-fall;
+    animation-duration: var(--weather-duration);
+}
+
+.weather-snowdrifts {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: none;
+    height: var(--snow-depth, 0px);
+    min-height: 14px;
+    background: linear-gradient(180deg, rgba(239, 249, 255, 0.86), #eaf6ff 35%, #cfe7f7);
+    clip-path: polygon(0 42%, 7% 26%, 14% 39%, 23% 17%, 32% 34%, 41% 22%, 51% 42%, 60% 19%, 71% 36%, 80% 16%, 89% 33%, 96% 21%, 100% 30%, 100% 100%, 0 100%);
+    filter: drop-shadow(0 -5px 12px rgba(220, 244, 255, 0.22));
+    transition: height 20s linear;
+}
+
+.weather-effects.has-snow .weather-snowdrifts {
+    display: block;
+}
+
+@keyframes weather-snow-fall {
+    from {
+        transform: translate3d(0, -5vh, 0);
+    }
+
+    to {
+        transform: translate3d(var(--weather-drift), 110vh, 0);
+    }
+}
+
+@keyframes weather-rain-fall {
+    from {
+        transform: translate3d(0, -5vh, 0) rotate(12deg);
+    }
+
+    to {
+        transform: translate3d(var(--weather-drift), 110vh, 0) rotate(12deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .weather-snowflake,
+    .weather-raindrop {
+        animation: none;
+        display: none;
     }
 }
