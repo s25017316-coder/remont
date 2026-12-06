@@ -1,20 +1,21 @@
 {
   "@context": "https://schema.org",
   "@type": "HomeAndConstructionBusiness",
-  "name": "Сервис ремонта газовых котлов Алматы и Алатау",
-  "url": "https://www.remont-kotlov-almaty.com.kz/",
+  "name": "SK Сервис — ремонт газовых котлов в Алматы",
+  "url": "https://skservis-almaty.kz/",
   "telephone": "+77715442786",
   "priceRange": "от 15 000 ₸",
   "openingHours": "Mo-Su 00:00-23:59",
   "areaServed": [
-    {
-      "@type": "City",
-      "name": "Алматы"
-    },
-    {
-      "@type": "City",
-      "name": "Алатау"
-    }
+    { "@type": "City", "name": "Алматы" },
+    { "@type": "AdministrativeArea", "name": "Алмалинский район, Алматы" },
+    { "@type": "AdministrativeArea", "name": "Алатауский район, Алматы" },
+    { "@type": "AdministrativeArea", "name": "Ауэзовский район, Алматы" },
+    { "@type": "AdministrativeArea", "name": "Бостандыкский район, Алматы" },
+    { "@type": "AdministrativeArea", "name": "Жетысуский район, Алматы" },
+    { "@type": "AdministrativeArea", "name": "Медеуский район, Алматы" },
+    { "@type": "AdministrativeArea", "name": "Наурызбайский район, Алматы" },
+    { "@type": "AdministrativeArea", "name": "Турксибский район, Алматы" }
   ],
   "address": {
     "@type": "PostalAddress",
