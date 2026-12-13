@@ -1,6 +1,6 @@
 const MASTER_PHONE = '77715442786';
 const MASTER_PHONE_DISPLAY = '+7 771 544 27 86';
-const API_URL = 'https://boiler-bot.onrender.com/api/lead';
+const API_URL = 'https://boiler-bot-ryff.onrender.com/';
 const STORAGE_KEY = 'boiler_site_state_v2';
 const RATE_LIMIT_KEY = 'boiler_lead_rate_limit_v1';
 const REVIEW_STORAGE_KEY = 'boiler_site_reviews_v1';
