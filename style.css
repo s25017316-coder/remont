@@ -1,14 +1,14 @@
 :root {
     color-scheme: dark;
-    --color-ink: #e2e8f0;
-    --color-muted: #94a3b8;
-    --color-primary: #00a6d6;
-    --color-primary-dark: #0077ff;
-    --color-accent: #00d2ff;
-    --color-paper: #0d111a;
-    --color-background: #05080f;
-    --color-line: rgba(255, 255, 255, 0.08);
-    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.3);
+    --color-ink: #f4f9fd;
+    --color-muted: #aec0d1;
+    --color-primary: #82d7ff;
+    --color-primary-dark: #5d91df;
+    --color-accent: #dff7ff;
+    --color-paper: #0d1d2d;
+    --color-background: #07111e;
+    --color-line: rgba(198, 232, 255, 0.12);
+    --shadow-card: 0 18px 46px rgba(2, 14, 27, 0.38);
 }
 
 * {
@@ -23,7 +23,10 @@ html {
 
 body {
     min-height: 100vh;
-    background: var(--color-background);
+    background:
+        radial-gradient(circle at 82% 6%, rgba(130, 215, 255, 0.12), transparent 24rem),
+        radial-gradient(circle at 12% 46%, rgba(93, 145, 223, 0.08), transparent 22rem),
+        linear-gradient(180deg, #07111e 0%, #091827 58%, #06101b 100%);
     color: var(--color-ink);
     font-family: "Segoe UI", Arial, sans-serif;
     line-height: 1.65;
@@ -51,9 +54,10 @@ a {
     top: 0;
     z-index: 100;
     padding: 12px 0;
-    background: rgba(5, 8, 15, 0.96);
+    background: rgba(7, 17, 31, 0.92);
     border-bottom: 1px solid var(--color-line);
-    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 10px 32px rgba(2, 14, 27, 0.24);
+    backdrop-filter: blur(16px);
 }
 
 .nav-inner,
@@ -82,9 +86,9 @@ a {
 .logo-img {
     width: 42px;
     height: 42px;
-    border: 1px solid rgba(0, 210, 255, 0.4);
+    border: 1px solid rgba(174, 227, 255, 0.55);
     border-radius: 12px;
-    box-shadow: 0 0 12px rgba(0, 210, 255, 0.18);
+    box-shadow: 0 0 16px rgba(130, 215, 255, 0.2);
     object-fit: cover;
 }
 
@@ -126,9 +130,9 @@ a {
     overflow: hidden;
     padding: 92px 0 100px;
     background:
-        linear-gradient(90deg, rgba(5, 8, 15, 0.92), rgba(5, 8, 15, 0.68)),
-        url("img/OIP.webp") center 42% / cover no-repeat,
-        linear-gradient(125deg, #05080f 0%, #0b1522 70%, #102336 100%);
+        linear-gradient(90deg, rgba(7, 17, 31, 0.97), rgba(7, 25, 43, 0.82) 52%, rgba(21, 70, 104, 0.36)),
+        url("img/OIP.webp") 78% center / cover no-repeat,
+        linear-gradient(125deg, #091827 0%, #1b4968 100%);
     background-attachment: scroll, fixed, scroll;
     color: white;
 }
@@ -142,18 +146,18 @@ a {
 
 .district-links a {
     padding: 7px 11px;
-    border: 1px solid rgba(0, 210, 255, 0.25);
+    border: 1px solid rgba(174, 227, 255, 0.22);
     border-radius: 999px;
-    background: rgba(0, 210, 255, 0.06);
-    color: var(--color-primary-dark);
+    background: rgba(151, 217, 255, 0.07);
+    color: #d8f4ff;
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
 }
 
 .district-links a:hover {
-    border-color: var(--color-primary);
-    background: rgba(0, 210, 255, 0.14);
+    border-color: #83cff4;
+    background: rgba(151, 217, 255, 0.14);
     color: var(--color-ink);
 }
 
@@ -210,10 +214,10 @@ a {
     display: inline-block;
     margin-bottom: 22px;
     padding: 7px 14px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(190, 235, 255, 0.28);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #a9efff;
+    background: rgba(151, 217, 255, 0.09);
+    color: #caf3ff;
     font-size: 13px;
     font-weight: 700;
 }
@@ -252,9 +256,9 @@ button[type="submit"] {
     padding: 12px 22px;
     border: 1px solid transparent;
     border-radius: 10px;
-    background: linear-gradient(135deg, #00d2ff, #0077ff);
-    box-shadow: 0 5px 14px rgba(0, 119, 255, 0.24);
-    color: white;
+    background: linear-gradient(135deg, #a8e9ff 0%, #66baf6 48%, #5a85df 100%);
+    box-shadow: 0 12px 30px rgba(70, 157, 225, 0.25), inset 0 1px rgba(255, 255, 255, 0.4);
+    color: #071527;
     cursor: pointer;
     font-size: 15px;
     font-weight: 700;
@@ -304,6 +308,21 @@ button[type="submit"]:active {
     padding: 68px 0;
 }
 
+.seo-blocks,
+.pricing,
+.reviews-section {
+    background:
+        linear-gradient(180deg, rgba(130, 200, 242, 0.025), transparent),
+        #091524;
+}
+
+.services,
+.request-section {
+    background:
+        radial-gradient(circle at 90% 20%, rgba(124, 199, 244, 0.055), transparent 18rem),
+        #07111e;
+}
+
 .seo-blocks h2,
 .services h2,
 .pricing h2,
@@ -346,10 +365,10 @@ button[type="submit"]:active {
 .faq-item,
 .review-card {
     padding: 24px;
-    border: 1px solid var(--color-line);
+    border: 1px solid rgba(198, 232, 255, 0.12);
     border-radius: 16px;
-    background: var(--color-paper);
-    box-shadow: var(--shadow-card);
+    background: linear-gradient(145deg, rgba(20, 42, 65, 0.96), rgba(10, 27, 44, 0.96));
+    box-shadow: 0 18px 46px rgba(2, 14, 27, 0.38), inset 0 1px rgba(255, 255, 255, 0.025);
     transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
@@ -700,7 +719,8 @@ button[type="submit"]:active {
 
 .footer {
     padding: 42px 0 22px;
-    background: #030408;
+    border-top: 1px solid rgba(195, 233, 255, 0.1);
+    background: #050e18;
     color: rgba(255, 255, 255, 0.7);
     font-size: 13px;
 }
